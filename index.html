@@ -1,0 +1,889 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>
+/* Never run Lunar inside a Lunar viewer: if this page was loaded inside a frame
+ * of a running Lunar page, stop here and show a short notice instead of a
+ * second copy of the site. (The about:blank cloak's parent isn't Lunar, so it
+ * still works.) The viewer also blanks such frames — see app.js guardFrame. */
+(function () {
+  var nested = false;
+  try { nested = window.top !== window && !!window.parent.LUNAR_APP; } catch (e) {}
+  if (nested) {
+    window.LUNAR_NESTED = true;
+    try { window.stop(); } catch (e) {}
+    // Stopping the load can swallow the frame's load event: tell the viewer directly.
+    try { setTimeout(function () { if (window.parent.LunarOnNested) window.parent.LunarOnNested(window); }, 0); } catch (e) {}
+    // Closing tags are written as </…> so the page's real head-closing tag (where meta tags get injected) stays the only one.
+    document.documentElement.innerHTML = '<head><meta charset="utf-8"><title>Lunar<\/title><\/head><body style="margin:0;height:100vh;display:grid;place-items:center;background:#050510;color:#cdd6ff;font:15px system-ui,sans-serif;text-align:center"><div><div style="font-size:38px">🌙<\/div><p>Lunar can\u2019t open inside itself.<\/p><\/div><\/body>';
+    return;
+  }
+  window.LUNAR_APP = true;
+})();
+</script>
+<meta name="purpleads-verification" content="5290df91015747741b7d6b86"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050510">
+<meta name="description" content="Lunar brings browser games, web apps, community chat, and browsing tools together in one place. Explore a collection of free games and useful web experiences.">
+<meta name="robots" content="index, follow">
+<title>Lunar | Browser Games, Web Apps &amp; Community</title>
+<link rel="icon" href="/assets/icons/moon.svg" type="image/svg+xml">
+<meta property="og:site_name" content="Lunar">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Lunar | Browser Games, Web Apps &amp; Community">
+<meta property="og:description" content="Lunar brings browser games, web apps, community chat, and browsing tools together in one place. Explore a collection of free games and useful web experiences.">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lunar | Browser Games, Web Apps &amp; Community">
+<meta name="twitter:description" content="Lunar brings browser games, web apps, community chat, and browsing tools together in one place. Explore a collection of free games and useful web experiences.">
+<link rel="apple-touch-icon" href="/assets/icons/lunar-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Web fonts load without holding up the first paint (system fonts show until they arrive; a school filter that blocks Google Fonts can't leave the page blank). -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"></noscript>
+<link rel="stylesheet" href="/assets/css/style.css?v=43">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Lunar","url":"https://larp.asia/","description":"A browser-based hub for games, web apps, community chat, and browsing tools."}</script>
+<link rel="canonical" href="https://larp.asia/">
+<meta property="og:url" content="https://larp.asia/">
+<meta property="og:image" content="https://larp.asia/assets/icons/lunar-logo.png">
+<meta name="twitter:image" content="https://larp.asia/assets/icons/lunar-logo.png">
+</head>
+<body>
+  <noscript>
+    <style>
+      #home, #apps-view, #games-view, #game-viewer, #viewer, #settings-modal,
+      #account-modal, #chat-panel, .modal { display:none !important; }
+      body { background:#0b1020 !important; color:#eef3ff !important; }
+      .noscript-math { max-width:680px; margin:12vh auto; padding:28px; font:16px/1.6 system-ui,sans-serif; }
+      .noscript-math a { color:#c6ceff; }
+    </style>
+    <main class="noscript-math">
+      <h1>∑ MathLab</h1>
+      <p>JavaScript is disabled, so Lunar's interactive web app cannot start. You can still use this standalone math-learning page.</p>
+      <h2>Quick algebra lesson</h2>
+      <p>Solve <strong>3x + 5 = 20</strong>.</p>
+      <ol><li>Subtract 5 from both sides: 3x = 15.</li><li>Divide both sides by 3: x = 5.</li></ol>
+      <p><a href="/math.html">Open MathLab for more practice</a> · <a href="/about.html">About Lunar</a></p>
+    </main>
+  </noscript>
+  <!-- ambient night sky -->
+  <canvas id="stars" aria-hidden="true"></canvas>
+  <div class="nebula nebula-a" aria-hidden="true"></div>
+  <div class="nebula nebula-b" aria-hidden="true"></div>
+  <div class="nebula nebula-c" aria-hidden="true"></div>
+  <div class="moon" aria-hidden="true">
+    <svg viewBox="0 0 100 100" width="100%" height="100%">
+      <defs>
+        <radialGradient id="moongrad" cx="38%" cy="32%" r="80%">
+          <stop offset="0%" stop-color="#fdfbf7"/>
+          <stop offset="60%" stop-color="#dfe6ff"/>
+          <stop offset="100%" stop-color="#a5b4fc"/>
+        </radialGradient>
+      </defs>
+      <path d="M68 8 A42 42 0 1 0 68 92 A33 33 0 1 1 68 8 Z" fill="url(#moongrad)"/>
+    </svg>
+  </div>
+
+  <!-- ============ HOME ============ -->
+  <main id="home">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-moon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
+        <span class="brand-name">LUNAR</span>
+        <button id="btn-changelog" class="brand-tag changelog-btn" type="button" title="What's new in Lunar">
+          <span class="cl-dot" aria-hidden="true"></span>v0.1.0<span class="cl-label"> · Changelog</span>
+        </button>
+      </div>
+      <div class="top-actions">
+        <button id="btn-account" class="account-btn" type="button" title="Sign in or create an account">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          <span class="acct-label">Sign in</span>
+        </button>
+        <button id="btn-bookmarks" class="icon-btn" title="Bookmarks &amp; History" aria-label="Bookmarks and History">
+          <svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        </button>
+        <button id="btn-newtab" class="icon-btn" title="Open in new tab" aria-label="Open in new tab">
+          <svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"/></svg>
+        </button>
+        <button id="btn-cloak" class="icon-btn" title="Tab cloak" aria-label="Tab cloak">
+          <svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+        </button>
+        <button id="btn-settings" class="icon-btn" title="Settings" aria-label="Settings">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5h.1a1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <h1 class="hero-logo-wrap">
+        <img src="/assets/icons/lunar-logo.png?v=4" alt="Lunar" class="hero-logo" width="960" height="340" draggable="false">
+      </h1>
+      <p class="tagline"><span id="greeting">the web, after dark</span> · <span id="clock">--:--</span></p>
+
+      <form id="launch-form" autocomplete="off">
+        <div class="searchbar">
+          <svg class="search-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input id="q" type="text" placeholder="search the web or enter a url…" spellcheck="false" autocapitalize="off" aria-label="Search or enter URL" aria-autocomplete="list" aria-controls="search-suggest">
+          <button type="submit" class="launch-btn">
+            <span>Launch</span>
+            <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+        <div id="search-suggest" class="suggest-list" role="listbox" hidden></div>
+      </form>
+
+      <nav id="sections" class="sections" aria-label="Sections">
+        <button type="button" class="section-btn" data-section="apps" style="--i:0">
+          <span class="sec-ico">
+            <svg viewBox="0 0 24 24">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+            </svg>
+          </span>
+          <span class="sec-name">Apps</span>
+          <span class="sec-sub">YouTube · Discord · more</span>
+        </button>
+        <button type="button" class="section-btn" data-section="games" style="--i:1">
+          <span class="sec-ico">
+            <svg viewBox="0 0 24 24">
+              <rect x="2" y="6" width="20" height="12" rx="4"/>
+              <path d="M6 12h4M8 10v4"/>
+              <path d="M15 11h.01M18 13h.01"/>
+            </svg>
+          </span>
+          <span class="sec-name">Games</span>
+          <span class="sec-sub" id="games-home-count">official games</span>
+        </button>
+        <button type="button" class="section-btn" data-section="chat" style="--i:2">
+          <span class="sec-ico">
+            <svg viewBox="0 0 24 24">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            </svg>
+          </span>
+          <span class="sec-name">Chat</span>
+          <span class="sec-sub">global · dms · groups</span>
+        </button>
+        <button type="button" class="section-btn" data-section="proxy" style="--i:3">
+          <span class="sec-ico">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>
+            </svg>
+          </span>
+          <span class="sec-name">Proxy</span>
+          <span class="sec-sub">browse any site</span>
+        </button>
+      </nav>
+      <!-- Community links: URLs live in /assets/js/social-config.js -->
+      <a class="community-link" data-social="discord" hidden><span class="community-ico" data-social-icon aria-hidden="true"></span><span>Join the Discord</span></a>
+
+      <aside id="ad-slot" class="ad-slot" data-ad-placement="home" aria-label="Advertisement" hidden></aside>
+      <aside id="ad-slot-home-bottom" class="ad-slot ad-slot-wide" data-ad-placement="homeBottom" aria-label="Advertisement" hidden></aside>
+    </section>
+
+    <footer class="dock">
+      <button id="btn-blank" class="dock-btn">
+        <svg viewBox="0 0 24 24"><path d="M12 3a7 7 0 0 0-7 7v9l2.5-2 2.3 2 2.2-2 2.2 2 2.3-2 2.5 2v-9a7 7 0 0 0-7-7z"/><circle cx="9.5" cy="10.5" r="1"/><circle cx="14.5" cy="10.5" r="1"/></svg>
+        <span>about:blank</span>
+      </button>
+      <div class="status"><span id="status-dot" class="dot busy"></span><span id="status-text">warming up…</span></div>
+      <span class="panic-hint">press <kbd id="panic-kbd">`</kbd> to panic</span>
+      <nav class="dock-legal" aria-label="Site information">
+        <a href="/about.html">About</a>
+        <span>·</span>
+        <a href="/privacy.html">Privacy</a>
+        <span>·</span>
+        <a href="/terms.html">Terms</a>
+        <span>·</span>
+        <a href="/copyright.html">Copyright</a>
+      </nav>
+      <nav class="dock-social" aria-label="Lunar on social media">
+        <a data-social="youtube" aria-label="Lunar on YouTube" title="YouTube" hidden><span data-social-icon aria-hidden="true"></span></a>
+        <a data-social="tiktok" aria-label="Lunar on TikTok" title="TikTok" hidden><span data-social-icon aria-hidden="true"></span></a>
+      </nav>
+    </footer>
+  </main>
+
+  <!-- Desktop left/right non-overlapping skyscraper rails (>= 1360px, outside content margins) -->
+  <aside id="ad-rail-left" class="ad-slot ad-rail ad-rail-left" data-ad-placement="leftRail" aria-label="Advertisement" hidden></aside>
+  <aside id="ad-rail-right" class="ad-slot ad-rail ad-rail-right" data-ad-placement="rightRail" aria-label="Advertisement" hidden></aside>
+
+  <!-- ============ APPS VIEW ============ -->
+  <div id="apps-view" class="page-view" hidden role="dialog" aria-label="Apps">
+    <div class="page-view-bar">
+      <button id="apps-close" class="tb-btn" aria-label="Back to home" title="Back"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <div class="page-view-title"><b>Apps</b><span>quick web shortcuts</span></div>
+      <div class="games-bar-right">
+        <button id="btn-add-app" type="button" class="games-add-btn" title="Pin a custom app shortcut">+ Add App</button>
+      </div>
+    </div>
+    <div class="page-view-body">
+      <div id="apps-grid" class="apps-grid"></div>
+      <aside id="ad-slot-apps-bottom" class="ad-slot ad-slot-wide" data-ad-placement="appsBottom" aria-label="Advertisement" hidden>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ============ GAMES VIEW ============ -->
+  <div id="games-view" class="page-view" hidden role="dialog" aria-label="Games">
+    <div class="page-view-bar">
+      <button id="games-close" class="tb-btn" aria-label="Back to home" title="Back"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <div class="page-view-title"><b>Games</b><span id="games-page-count">games from their official sites</span></div>
+      <div class="games-bar-right">
+        <button id="btn-add-game" type="button" class="games-add-btn" title="Add a custom game URL or import a GitHub repo">+ Add Games</button>
+        <button id="games-random" type="button" class="games-add-btn games-random-btn" title="Play a random game from the current list" aria-label="Play a random game"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01"/></svg><span>Random</span></button>
+        <select id="games-sort" class="games-sort" aria-label="Sort games" title="Sort games">
+          <option value="featured">Featured</option>
+          <option value="popular">Popular</option>
+          <option value="played">Most played</option>
+          <option value="new">New</option>
+          <option value="az">A–Z</option>
+        </select>
+        <input id="games-search" class="games-search" type="search" placeholder="search games…" title="Search games (press / to jump here, Enter to play the top result)" aria-label="Search games" spellcheck="false" autocapitalize="off" autocomplete="off" enterkeyhint="go">
+      </div>
+    </div>
+    <div class="page-view-body">
+      <div id="games-chips" class="chips" aria-label="Categories"></div>
+
+      <div id="games-recent-wrap" class="games-row-wrap" hidden>
+        <h3 class="games-row-title">Recently played <button id="games-recent-clear" type="button" class="games-row-clear" title="Clear recently played">clear</button></h3>
+        <div id="games-recent" class="games-row"></div>
+      </div>
+
+      <div id="games-favorites-wrap" class="games-row-wrap" hidden>
+        <h3 class="games-row-title">Favorites</h3>
+        <div id="games-favorites" class="games-row"></div>
+      </div>
+
+      <div class="games-row-wrap">
+        <h3 id="games-grid-title" class="games-row-title">All games</h3>
+        <div id="games-grid" class="games-grid"></div>
+        <p id="games-empty" class="games-empty" hidden>No games match that search — try another keyword, switch back to <b>All</b>, or click <b>+ Add Game</b> to import any HTML5 game or GitHub repo.</p>
+      </div>
+
+      <aside id="ad-slot-games-bottom" class="ad-slot ad-slot-wide" data-ad-placement="gamesBottom" aria-label="Advertisement" hidden>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ============ GAME VIEWER ============ -->
+  <div id="game-viewer" hidden role="dialog" aria-label="Game">
+    <div class="game-viewer-bar">
+      <button id="game-viewer-close" class="tb-btn" aria-label="Back to games" title="Back"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <b id="game-viewer-title" class="game-viewer-title">Game</b>
+      <span id="game-viewer-status" class="game-viewer-status" hidden></span>
+      <div class="game-viewer-actions">
+        <button id="game-viewer-newtab" class="tb-btn" aria-label="Open in new tab" title="Open in new tab"><svg viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-9 9M19 14v5H5V5h5"/></svg></button>
+        <button id="game-viewer-fullscreen" class="tb-btn" aria-label="Toggle fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      </div>
+    </div>
+    <div class="game-viewer-stage">
+      <aside id="ad-slot-game-left" class="ad-slot ad-viewer-rail" data-ad-placement="gameLeft" aria-label="Advertisement" hidden></aside>
+      <div class="game-viewer-frame-wrap">
+        <iframe id="game-frame" title="Game" allow="fullscreen; autoplay; pointer-lock; gamepad; clipboard-read; clipboard-write; encrypted-media"></iframe>
+      </div>
+      <aside id="ad-slot-game-right" class="ad-slot ad-viewer-rail" data-ad-placement="gameRight" aria-label="Advertisement" hidden></aside>
+    </div>
+    <aside id="ad-slot-game-viewer" class="ad-slot ad-slot-viewer" data-ad-placement="gameViewer" aria-label="Advertisement" hidden></aside>
+  </div>
+
+  <!-- ============ PROXY VIEWER ============ -->
+  <div id="viewer" hidden>
+    <div class="tabbar" role="tablist" aria-label="Browser tabs">
+      <div id="tabs-list" class="tabs-list"></div>
+      <button id="tab-new" type="button" class="tab-new-btn" title="New tab" aria-label="New tab">+</button>
+    </div>
+    <div class="toolbar">
+      <div class="nav-group">
+        <button id="nav-back" class="tb-btn" title="Back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button id="nav-fwd" class="tb-btn" title="Forward" aria-label="Forward"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button id="nav-reload" class="tb-btn" title="Reload" aria-label="Reload"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/></svg></button>
+        <button id="nav-home" class="tb-btn" title="Home" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg></button>
+      </div>
+      <form id="addr-form" class="addr" autocomplete="off">
+        <svg class="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <input id="addr-input" type="text" spellcheck="false" autocapitalize="off" aria-label="Address">
+        <button id="addr-star" type="button" class="addr-star" title="Bookmark this page" aria-label="Bookmark this page">☆</button>
+      </form>
+      <div class="nav-group">
+        <button id="view-bookmarks" class="tb-btn" title="Bookmarks &amp; History" aria-label="Bookmarks and History"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></button>
+        <button id="view-devtools" class="tb-btn" title="Toggle DevTools (Eruda)" aria-label="Toggle DevTools"><svg viewBox="0 0 24 24"><path d="M8 9l-3 3 3 3M16 9l3 3-3 3M13.5 7l-3 10"/></svg></button>
+        <button id="view-fullscreen" class="tb-btn" title="Fullscreen" aria-label="Toggle fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        <button id="view-newtab" class="tb-btn" title="Open in new tab" aria-label="Open in new tab"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"/></svg></button>
+        <button id="view-blank" class="tb-btn" title="Open in about:blank" aria-label="Open in about:blank"><svg viewBox="0 0 24 24"><path d="M12 3a7 7 0 0 0-7 7v9l2.5-2 2.3 2 2.2-2 2.2 2 2.3-2 2.5 2v-9a7 7 0 0 0-7-7z"/></svg></button>
+        <button id="view-close" class="tb-btn close" title="Close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+    </div>
+    <div class="proxy-viewer-stage">
+      <aside id="ad-slot-proxy-left" class="ad-slot ad-viewer-rail" data-ad-placement="proxyLeft" aria-label="Advertisement" hidden></aside>
+      <div class="frame-wrap" id="frames-wrap">
+        <iframe id="frame" class="tab-frame" title="Proxied page" allow="fullscreen; autoplay; pointer-lock; gamepad; clipboard-read; clipboard-write; encrypted-media"></iframe>
+        <div id="loader" class="loader" hidden>
+          <div class="loader-moon">
+            <svg viewBox="0 0 100 100" width="54" height="54"><path d="M68 8 A42 42 0 1 0 68 92 A33 33 0 1 1 68 8 Z" fill="#dfe6ff"/></svg>
+          </div>
+          <p>entering the night…</p>
+        </div>
+      </div>
+      <aside id="ad-slot-proxy-right" class="ad-slot ad-viewer-rail" data-ad-placement="proxyRight" aria-label="Advertisement" hidden></aside>
+    </div>
+    <aside id="ad-slot-proxy-bottom" class="ad-slot ad-slot-viewer" data-ad-placement="proxyBottom" aria-label="Advertisement" hidden></aside>
+  </div>
+
+  <!-- ============ SETTINGS MODAL ============ -->
+  <div id="settings-modal" class="modal" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>Settings</h2>
+        <button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <label class="field">
+          <span>Language</span>
+          <select id="set-lang">
+            <option value="auto">Auto (browser language)</option>
+            <option value="en">English</option>
+            <option value="es">Español</option>
+            <option value="fr">Français</option>
+            <option value="pt">Português</option>
+            <option value="de">Deutsch</option>
+            <option value="ja">日本語</option>
+            <option value="ko">한국어</option>
+            <option value="zh">中文</option>
+            <option value="ar">العربية</option>
+            <option value="ru">Русский</option>
+            <option value="hi">हिन्दी</option>
+            <option value="tr">Türkçe</option>
+            <option value="vi">Tiếng Việt</option>
+            <option value="id">Bahasa Indonesia</option>
+            <option value="it">Italiano</option>
+          </select>
+        </label>
+        <label class="field toggle-field">
+          <span>Auto-translate chat messages</span>
+          <input type="checkbox" id="set-auto-translate" role="switch">
+        </label>
+        <div class="field-note">On by default: chat messages in other languages are translated into your language. Turn it off to always see the original.</div>
+        <label class="field">
+          <span>Theme</span>
+          <select id="set-theme">
+            <option value="midnight">Midnight · deep violet (default)</option>
+            <option value="ocean">Ocean · deep teal</option>
+            <option value="crimson">Crimson · dark ember</option>
+            <option value="matrix">Matrix · terminal emerald</option>
+            <option value="stealth">Stealth Light · clean docs look</option>
+          </select>
+        </label>
+        <div class="field perf-control">
+          <div class="perf-head">
+            <span>Performance <small id="perf-hint">(default · full visuals)</small></span>
+            <span id="perf-custom-badge" class="perf-custom-badge" hidden>Custom</span>
+          </div>
+          <div id="perf-seg" class="perf-seg" role="radiogroup" aria-label="Performance mode">
+            <button type="button" class="perf-seg-btn" role="radio" aria-checked="false" data-perf-preset="ultra">Ultra Light</button>
+            <button type="button" class="perf-seg-btn" role="radio" aria-checked="false" data-perf-preset="balanced">Balanced</button>
+            <button type="button" class="perf-seg-btn active" role="radio" aria-checked="true" data-perf-preset="regular">Regular</button>
+          </div>
+          <label class="field toggle-field perf-adv-toggle">
+            <span>Advanced <small>(customize individual effects)</small></span>
+            <input type="checkbox" id="set-perf-advanced" role="switch" aria-controls="perf-adv-panel">
+          </label>
+          <div id="perf-adv-panel" class="perf-adv-panel" hidden>
+            <label class="field toggle-field">
+              <span>Starfield background</span>
+              <input type="checkbox" id="perf-opt-stars" role="switch">
+            </label>
+            <label class="field toggle-field">
+              <span>Constellation lines &amp; cursor effects</span>
+              <input type="checkbox" id="perf-opt-constellations" role="switch">
+            </label>
+            <label class="field toggle-field">
+              <span>30fps low-res starfield cap</span>
+              <input type="checkbox" id="perf-opt-fpscap" role="switch">
+            </label>
+            <label class="field toggle-field">
+              <span>Nebula clouds &amp; shooting stars</span>
+              <input type="checkbox" id="perf-opt-ambient" role="switch">
+            </label>
+            <label class="field toggle-field">
+              <span>Glass blur <small>(backdrop-filter)</small></span>
+              <input type="checkbox" id="perf-opt-blur" role="switch">
+            </label>
+            <label class="field toggle-field">
+              <span>Animations &amp; transitions</span>
+              <input type="checkbox" id="perf-opt-animations" role="switch">
+            </label>
+            <label class="field toggle-field">
+              <span>Glows &amp; heavy shadows</span>
+              <input type="checkbox" id="perf-opt-shadows" role="switch">
+            </label>
+            <label class="field toggle-field">
+              <span>Fast game grid <small>(lazy render)</small></span>
+              <input type="checkbox" id="perf-opt-lazygrid" role="switch">
+            </label>
+          </div>
+        </div>
+        <label class="field">
+          <span>Search engine</span>
+          <select id="set-engine">
+            <option value="duckduckgo">DuckDuckGo · default</option>
+            <option value="brave">Brave</option>
+            <option value="bing">Bing</option>
+            <option value="google">Google</option>
+          </select>
+          <small class="field-hint">Google often asks for a CAPTCHA through the proxy (many people share its addresses), so DuckDuckGo is the default.</small>
+        </label>
+        <label class="field">
+          <span>Transport</span>
+          <select id="set-transport">
+            <option value="auto">Auto (recommended)</option>
+            <option value="epoxy">Epoxy · WebSocket (fast)</option>
+            <option value="bare">Bare · HTTP (compatible)</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Relay</span>
+          <select id="set-relay">
+            <option value="auto">Auto (recommended)</option>
+            <option value="lunar">Lunar only</option>
+            <option value="custom">Custom (your own relay)</option>
+          </select>
+        </label>
+        <div class="field" id="custom-relay-field" hidden>
+          <span>Your relay <small>(wss:// address, saved on this device only)</small></span>
+          <div class="cg-row">
+            <input id="set-custom-relay" type="url" placeholder="wss://example.com/wisp/" maxlength="300" autocomplete="off" spellcheck="false">
+            <button id="btn-custom-relay" type="button" class="ghost-btn">Use</button>
+          </div>
+          <p class="cg-error" id="custom-relay-error" hidden></p>
+        </div>
+        <label class="field">
+          <span>Route through Tor <small>(slower; some sites block Tor)</small></span>
+          <select id="set-tor">
+            <option value="off">Off</option>
+            <option value="onion">Only .onion sites</option>
+            <option value="all">Everything</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Open pages in</span>
+          <select id="set-open">
+            <option value="embed">Embedded viewer</option>
+            <option value="tab">New tab</option>
+            <option value="blank">about:blank</option>
+          </select>
+        </label>
+        <label class="field toggle-field">
+          <span>Ad &amp; tracker blocker <small>(proxied pages)</small></span>
+          <input type="checkbox" id="set-adblock" role="switch">
+        </label>
+        <div class="field-note">On by default: blocks ads and trackers on sites you open through the proxy. Lunar's own pages aren't affected.</div>
+        <div class="settings-sep">Stealth &amp; Panic</div>
+        <div class="cg-row">
+          <label class="field">
+            <span>Panic URL</span>
+            <input id="set-panic-url" type="url" placeholder="https://classroom.google.com" autocomplete="off" spellcheck="false">
+          </label>
+          <label class="field">
+            <span>Panic key</span>
+            <input id="set-panic-key" type="text" readonly title="Click and press any key" aria-label="Panic key">
+          </label>
+        </div>
+        <label class="field toggle-field">
+          <span>Anti-close warning <small>(confirm before closing tab)</small></span>
+          <input type="checkbox" id="set-anti-close" role="switch">
+        </label>
+        <label class="field toggle-field">
+          <span>Auto-open in about:blank <small>(on visit)</small></span>
+          <input type="checkbox" id="set-auto-blank" role="switch">
+        </label>
+        <div class="field-note">
+          <b>Tip:</b> press <kbd>/</kbd> to focus search, <kbd>Esc</kbd> to close modals/viewer, or your panic key anytime.
+        </div>
+        <div class="settings-sep">Chat</div>
+        <label class="field toggle-field">
+          <span>Profanity filter <small>(on by default)</small></span>
+          <input type="checkbox" id="set-chat-profanity" role="switch" checked>
+        </label>
+        <label class="field toggle-field">
+          <span>Allow DMs from anyone <small>(requires account)</small></span>
+          <input type="checkbox" id="set-chat-dms" role="switch" checked>
+        </label>
+        <div class="field-note">
+          Profanity is blocked server-wide in Global chat. Sign in to a Lunar account to use private DMs &amp; groups.
+        </div>
+        <div class="settings-sep">Data &amp; Backup</div>
+        <div class="backup-row">
+          <button id="btn-export-data" type="button" class="secondary-btn">Export Backup</button>
+          <button id="btn-import-data" type="button" class="secondary-btn">Import Backup</button>
+          <input id="import-data-file" type="file" accept="application/json,.json" hidden>
+        </div>
+        <div class="backup-row">
+          <button id="btn-reset" type="button" class="ghost-btn">Reset settings</button>
+          <button id="btn-clear-data" type="button" class="ghost-btn">Clear all data</button>
+        </div>
+        <div class="settings-sep">About</div>
+        <div class="backup-row">
+          <button id="btn-changelog-settings" type="button" class="secondary-btn">What's new (changelog)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ CHANGELOG MODAL ============ -->
+  <div id="changelog-modal" class="modal" hidden role="dialog" aria-modal="true" aria-label="Changelog">
+    <div class="modal-card modal-card-wide">
+      <div class="modal-head">
+        <h2>Changelog</h2>
+        <button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="modal-body changelog-list">
+        <article class="cl-entry">
+          <div class="cl-head">
+            <span class="cl-ver">v0.1.0</span>
+            <span class="cl-badge">Latest</span>
+          </div>
+          <ul>
+            <li><b>Fewer ads in proxied sites</b> — the ad &amp; tracker blocker is now on for everyone (switch it off in Settings if a site needs it).</li>
+            <li><b>Chat in your language</b> — auto-translate is now on for everyone: messages in other languages show up in yours (switch it off in Settings → Auto-translate).</li>
+            <li><b>Games that work</b> — every game is checked every night; broken ones are hidden until they work again, and games whose sites block embedding now open through the proxy instead of a blank screen.</li>
+            <li><b>Emulator fixed</b> — START GAME works again (click, Enter or Space).</li>
+            <li><b>Friendlier errors</b> — if a page can't load you get "Try another relay" or "Open in new tab", and a relay that breaks pages is switched out automatically.</li>
+            <li><b>Your data</b> — a clearer privacy policy, "Delete my account", and stronger passwords.</li>
+            <li><b>Safer releases</b> — every update is tested on a staging copy before it reaches you.</li>
+          </ul>
+        </article>
+        <article class="cl-entry">
+          <div class="cl-head">
+            <span class="cl-ver">Earlier</span>
+          </div>
+          <ul>
+            <li><b>More games</b> — Retro Bowl, 1v1.LOL, Drift Hunters, Drive Mad, Subway Surfers, Run 3, Snow Rider 3D, Geometry Dash Lite, BitLife, Monkey Mart, Papa's series, Miniblox, Bloons TD, and dozens more.</li>
+            <li><b>Full mobile support</b> — 2×2 home grid, full-width Discord-style mobile chat with slide-over drawer, swipeable game categories, and touch-interactive sky.</li>
+          </ul>
+        </article>
+        <article class="cl-entry">
+          <div class="cl-head">
+            <span class="cl-ver">Earlier</span>
+          </div>
+          <ul>
+            <li><b>Chat profanity blocker</b> — profanity and cuss words are now blocked server-side in chat.</li>
+            <li><b>Accounts required for DMs &amp; Groups</b> — private DMs and group chats now require an account Global chat stays open to everyone.</li>
+            <li><b>Accounts required for DMs &amp; Groups</b> — private DMs and group chats now require an account. Global chat stays open to everyone.</li>
+            <li><b>Changelog added</b> — click the top-left badge anytime to see what changed.</li>
+            <li><b>14 new built-in apps</b> — added Instagram, X, Snapchat, Kick, SoundCloud, Netflix, Pinterest, ChatGPT, Google, Roblox, GeForce NOW, Xbox Cloud, Poki, and Coolmath (24 apps total).</li>
+          </ul>
+        </article>
+        <article class="cl-entry">
+          <div class="cl-head">
+            <span class="cl-ver">Earlier</span>
+          </div>
+          <ul>
+            <li><b>New obsidian dark theme &amp; custom logo</b> — deeper dark palette, sleek monochrome app icons, and a custom geometric LUNAR wordmark.</li>
+            <li><b>Interactive constellation background</b> — stars connect to your cursor with a soft aura, click shockwaves, and flowing animated nebula clouds.</li>
+            <li><b>Cleaner home screen</b> — removed clutter from the homepage so search, Apps, Games, Chat, and Proxy stay front and center.</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ CLOAK MODAL ============ -->
+  <div id="cloak-modal" class="modal" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>Tab Cloak</h2>
+        <button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-sub">Customize this tab's title &amp; icon with clean neutral presets.</p>
+        <div id="cloak-grid" class="cloak-grid"></div>
+        <div class="settings-sep">Custom Tab Title</div>
+        <form id="custom-cloak-form" class="custom-cloak-form" novalidate>
+          <label class="field">
+            <span>Custom tab title</span>
+            <input id="cloak-custom-title" type="text" placeholder="e.g. Quick Notes" maxlength="80" autocomplete="off">
+          </label>
+          <label class="field">
+            <span>Custom favicon URL <small>(optional)</small></span>
+            <input id="cloak-custom-icon" type="url" placeholder="https://example.com/favicon.ico" maxlength="500" autocomplete="off" spellcheck="false">
+          </label>
+          <button type="submit" class="primary-btn">Apply Custom Cloak</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ BOOKMARKS & HISTORY MODAL ============ -->
+  <div id="history-modal" class="modal" hidden role="dialog" aria-label="Bookmarks and History">
+    <div class="modal-card modal-card-wide">
+      <div class="modal-head">
+        <h2>Library</h2>
+        <button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="lib-tabs">
+          <button type="button" class="lib-tab active" data-lib-tab="bookmarks">Bookmarks</button>
+          <button type="button" class="lib-tab" data-lib-tab="history">History</button>
+          <button id="btn-clear-history" type="button" class="lib-clear-btn" hidden>Clear history</button>
+        </div>
+        <input id="lib-search" class="lib-search" type="text" placeholder="filter bookmarks or history…" autocomplete="off" spellcheck="false">
+        <div id="lib-list" class="lib-list"></div>
+        <p id="lib-empty" class="lib-empty" hidden>Nothing saved yet 🌙</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ CUSTOM APP MODAL ============ -->
+  <div id="custom-app-modal" class="modal" hidden role="dialog" aria-label="Add Custom App">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>Add Custom App</h2>
+        <button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <form id="custom-app-form" class="modal-body" novalidate>
+        <p class="modal-sub">Pin a site to the Apps drawer (opens through Lunar's proxy).</p>
+        <label class="field">
+          <span>App name</span>
+          <input id="ca-name" type="text" placeholder="e.g. SoundCloud" maxlength="32" required autocomplete="off">
+        </label>
+        <label class="field">
+          <span>URL</span>
+          <input id="ca-url" type="url" placeholder="https://soundcloud.com" maxlength="500" required autocomplete="off" spellcheck="false">
+        </label>
+        <label class="field">
+          <span>Icon image URL <small>(optional — auto-detected from site if blank)</small></span>
+          <input id="ca-icon" type="url" placeholder="https://example.com/icon.png" maxlength="500" autocomplete="off" spellcheck="false">
+        </label>
+        <p id="ca-error" class="cg-error" hidden></p>
+        <button type="submit" class="primary-btn">Save App</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ CUSTOM GAME MODAL ============ -->
+  <div id="custom-game-modal" class="modal" hidden role="dialog" aria-label="Add Custom Game">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>Add Games</h2>
+        <button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <form id="custom-game-form" class="modal-body" novalidate>
+        <p class="modal-sub">Add a single game URL, or paste a public <b>GitHub repo link</b> to import all games in it (saved in localStorage).</p>
+        <label class="field">
+          <span>Game URL or GitHub repo link</span>
+          <input id="cg-url" type="url" placeholder="https://example.com/game/ or https://github.com/user/repo" maxlength="500" required autocomplete="off" spellcheck="false">
+        </label>
+        <p id="cg-gh-hint" class="cg-gh-hint" hidden>GitHub repository detected — clicking Import will load all games from this repo.</p>
+        <label class="field" id="cg-title-wrap">
+          <span>Title <small id="cg-title-opt" hidden>(optional for GitHub repos)</small></span>
+          <input id="cg-title" type="text" placeholder="e.g. My Favorite Game" maxlength="40" autocomplete="off">
+        </label>
+        <label class="field">
+          <span>Category</span>
+          <select id="cg-cat">
+            <option value="Custom">Custom</option>
+            <option value="Action">Action</option>
+            <option value="Arcade">Arcade</option>
+            <option value="Puzzle">Puzzle</option>
+            <option value="Racing">Racing</option>
+            <option value="Shooter">Shooter</option>
+            <option value="3D">3D</option>
+            <option value="Strategy">Strategy</option>
+            <option value="Sports">Sports</option>
+            <option value="Party">Party</option>
+            <option value="Board">Board</option>
+            <option value="Idle">Idle</option>
+            <option value="Sandbox">Sandbox</option>
+            <option value="Portal">Portal</option>
+          </select>
+        </label>
+        <label class="field" id="cg-icon-wrap">
+          <span>Icon image URL <small>(optional — auto-detected from site if blank)</small></span>
+          <input id="cg-icon" type="url" placeholder="https://example.com/icon.png" maxlength="500" autocomplete="off" spellcheck="false">
+        </label>
+        <p id="cg-error" class="cg-error" hidden></p>
+        <button id="cg-submit" type="submit" class="primary-btn">Save Game</button>
+        <div id="cg-packs-wrap" class="cg-packs-wrap" hidden>
+          <div class="cg-packs-title">Imported GitHub packs</div>
+          <div id="cg-packs" class="cg-packs"></div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ CHAT PANEL ============ -->
+  <button id="chat-fab" class="chat-fab" aria-label="Open chat" title="Chat">
+    <svg viewBox="0 0 24 24">
+      <path class="ico-fill" d="M5 5h14a2.5 2.5 0 0 1 2.5 2.5v7.5A2.5 2.5 0 0 1 19 17.5H9.5l-4.2 3.1a.6.6 0 0 1-.95-.48V17.5H5A2.5 2.5 0 0 1 2.5 15V7.5A2.5 2.5 0 0 1 5 5z"/>
+      <circle cx="8.5" cy="11.25" r="1.1" class="ico-dot"/>
+      <circle cx="12" cy="11.25" r="1.1" class="ico-dot"/>
+      <circle cx="15.5" cy="11.25" r="1.1" class="ico-dot"/>
+    </svg>
+    <span id="chat-unread" class="chat-unread" hidden>0</span>
+  </button>
+
+  <div id="chat-panel" class="chat-panel" hidden role="dialog" aria-label="Chat">
+    <aside class="chat-side">
+      <div class="chat-side-head">
+        <div class="chat-me">
+          <span class="chat-avatar" id="chat-avatar">?</span>
+          <div class="chat-me-meta">
+            <b id="chat-handle">…</b>
+            <button id="chat-copy-handle" class="chat-link-btn" title="Copy handle">copy handle</button>
+          </div>
+        </div>
+        <button id="chat-close" class="icon-btn" aria-label="Close chat"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+
+      <div class="chat-rooms" id="chat-room-list" aria-label="Rooms"></div>
+
+      <form id="chat-newgroup-form" class="chat-newgroup" autocomplete="off">
+        <input id="chat-newgroup-name" type="text" maxlength="24" placeholder="groups need account (soon)" aria-label="New group name (account required)">
+        <button type="submit" class="chat-mini-btn" title="Sign in to create groups">🔒</button>
+      </form>
+
+      <div class="chat-online-head">Online now</div>
+      <div class="chat-online" id="chat-online-list"></div>
+      <a class="chat-community" data-social="discord" hidden><span class="community-ico" data-social-icon aria-hidden="true"></span><span>Join the Discord</span></a>
+      <aside id="ad-slot-chat" class="ad-slot ad-slot-chat" data-ad-placement="chat" aria-label="Advertisement" hidden>
+      </aside>
+    </aside>
+
+    <section class="chat-main">
+      <div class="chat-main-head">
+        <div class="chat-main-title">
+          <button id="chat-menu-btn" class="icon-btn chat-mobile-only" type="button" aria-label="Toggle sidebar" title="Rooms &amp; Online">
+            <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div>
+            <b id="chat-room-name">Global</b>
+            <span id="chat-room-sub" class="chat-room-sub"></span>
+          </div>
+        </div>
+        <div class="chat-main-actions">
+          <button id="chat-rename-btn" class="chat-mini-btn" hidden title="Rename this group">Rename</button>
+          <button id="chat-dm-btn" class="chat-mini-btn" hidden title="Sign in to send DMs">DM 🔒</button>
+          <button id="chat-addmember-btn" class="chat-mini-btn" hidden title="Add a member to this group">+ Add</button>
+          <button id="chat-leave-btn" class="chat-mini-btn" hidden title="Leave this group">Leave</button>
+          <button id="chat-block-btn" class="chat-mini-btn" hidden title="Block/unblock this user">Block</button>
+          <button id="chat-mute-btn" class="chat-icon-btn" title="Mute chime" aria-label="Toggle sound">🔊</button>
+          <button id="chat-close-main" class="icon-btn chat-mobile-only" type="button" aria-label="Close chat">
+            <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="chat-typing" class="chat-typing" aria-live="polite"></div>
+      <div class="chat-messages-wrap">
+        <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
+        <button id="chat-jump" class="chat-jump" hidden aria-label="Jump to latest">↓ new messages</button>
+      </div>
+      <div id="chat-mention-menu" class="chat-mention-menu" hidden role="listbox" aria-label="Mention a user"></div>
+      <form id="chat-form" class="chat-form" autocomplete="off">
+        <div class="chat-emoji-bar" id="chat-emoji-bar" aria-label="Quick emoji">
+          <button type="button" data-emoji="😂">😂</button>
+          <button type="button" data-emoji="🔥">🔥</button>
+          <button type="button" data-emoji="❤️">❤️</button>
+          <button type="button" data-emoji="👍">👍</button>
+          <button type="button" data-emoji="😭">😭</button>
+          <button type="button" data-emoji="😈">😈</button>
+          <button type="button" data-emoji="🌙">🌙</button>
+          <button type="button" data-emoji="💀">💀</button>
+        </div>
+        <div class="chat-form-row">
+          <input id="chat-input" type="text" maxlength="500" placeholder="message…  (@ to mention)" aria-label="Chat message" autocomplete="off">
+          <button type="submit" class="chat-send-btn" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </div>
+      </form>
+      <p id="chat-status" class="chat-status">connecting…</p>
+    </section>
+  </div>
+
+  <!-- ============ ACCOUNT MODAL ============ -->
+  <div id="account-modal" class="modal" hidden role="dialog" aria-label="Lunar Account">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>Lunar Account</h2>
+        <button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="acct-tabs">
+          <button type="button" class="acct-tab active" data-mode="login">Sign in</button>
+          <button type="button" class="acct-tab" data-mode="register">Create account</button>
+        </div>
+        <form id="account-form" class="acct-form" novalidate>
+          <p class="modal-sub">No email needed — just pick a username &amp; password to unlock DMs and Group Chats.</p>
+          <label class="field">
+            <span>Username</span>
+            <input id="acct-user" type="text" placeholder="3–16 chars (letters, numbers, _ -)" minlength="3" maxlength="16" required autocomplete="username" spellcheck="false">
+          </label>
+          <label class="field">
+            <span>Password</span>
+            <input id="acct-pass" type="password" placeholder="Your password" maxlength="128" required autocomplete="current-password">
+          </label>
+          <p id="acct-error" class="cg-error" hidden></p>
+          <button id="acct-submit" type="submit" class="primary-btn">Sign in</button>
+        </form>
+        <div id="account-signed" class="acct-signed" hidden>
+          <p id="acct-weak" class="acct-weak" hidden>Your password is short or easy to guess. Please change it below — it takes a few seconds.</p>
+          <details id="acct-pw-box" class="acct-box">
+            <summary>Change password</summary>
+            <form id="acct-pw-form" class="acct-form" novalidate>
+              <label class="field"><span>Current password</span>
+                <input id="acct-pw-current" type="password" maxlength="128" required autocomplete="current-password"></label>
+              <label class="field"><span>New password</span>
+                <input id="acct-pw-next" type="password" placeholder="At least 10 characters, not a common one" minlength="10" maxlength="128" required autocomplete="new-password"></label>
+              <p id="acct-pw-msg" class="cg-error" hidden></p>
+              <button type="submit" class="primary-btn">Change password</button>
+            </form>
+          </details>
+          <details class="acct-box">
+            <summary>Delete my account</summary>
+            <form id="acct-del-form" class="acct-form" novalidate>
+              <p class="modal-sub">This permanently deletes your account, your chat name, your DMs, your messages and your settings. It can't be undone.</p>
+              <label class="field"><span>Password</span>
+                <input id="acct-del-pass" type="password" maxlength="128" required autocomplete="current-password"></label>
+              <p id="acct-del-msg" class="cg-error" hidden></p>
+              <button type="submit" class="danger-btn">Delete my account</button>
+            </form>
+          </details>
+          <button id="acct-logout" type="button" class="ghost-btn">Sign out</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Proxy engine assets are loaded on demand after the visitor launches browsing. -->
+  <!-- assets + app -->
+  <script src="/assets/js/backend-config.js?v=1" defer></script>
+  <script src="/assets/js/backend.js?v=1" defer></script>
+  <script src="/assets/js/icons.js?v=18" defer></script>
+  <script src="/assets/js/social-config.js?v=1" defer></script>
+  <script src="/assets/js/cloaks.js?v=16" defer></script>
+  <script src="/assets/js/panic.js?v=1" defer></script>
+  <script src="/assets/js/relays-config.js?v=3" defer></script>
+  <script src="/assets/js/own-hosts.js?v=1" defer></script>
+  <script src="/assets/js/safe-headers.js?v=2" defer></script>
+  <script src="/assets/js/relay-pass.js?v=2" defer></script>
+  <script src="/assets/js/proxy.js?v=39" defer></script>
+  <script src="/assets/js/ads-config.js?v=16" defer></script>
+  <script src="/assets/js/ads.js?v=14" defer></script>
+  <script src="/assets/js/stats.js?v=2" defer></script>
+  <script src="/assets/js/app.js?v=58" defer></script>
+  <script src="/assets/js/games.js?v=33" defer></script>
+  <script src="/assets/js/accounts.js?v=5" defer></script>
+  <script src="/assets/js/chat.js?v=26" defer></script>
+  <script src="/assets/js/motion.js?v=5" defer></script>
+  <script src="/assets/js/i18n.js?v=11" defer></script>
+  <script src="/assets/js/announcements.js?v=4" defer></script>
+  <!-- Honeypot links for crawlers that ignore robots.txt and nofollow. Hidden from people and assistive tech. -->
+  <div aria-hidden="true" style="display:none"><a href="/geometry/" rel="nofollow" tabindex="-1">geometry</a> <a href="/grade1/" rel="nofollow" tabindex="-1">grade1</a></div>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a65313ca1920b9c6',t:'MTc5NjQ3Mzk4NQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a65313ca1920b9c6',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5676b15e2d73443abc3f802705d8a7d1","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
